@@ -16,6 +16,7 @@ storyboard.json
 *.mp4
 *.mov
 *.m4a
+!assets/default.m4a
 *.aac
 *.wav
 *.mp3

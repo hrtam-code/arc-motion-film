@@ -25,7 +25,7 @@ python -m arcfilm init work/demo --demo
 python -m arcfilm render work/demo --mode local
 ```
 
-打开 `work/demo/output/local_clean.mp4`。示例全部由程序绘制，默认无字、无声。要预览排字，加上 `--font "你的字体文件.otf"`。需要本机 OpenGL 3.3 才能使用全部动效，缺少可用设备时会提示并退回 CPU 轻推镜。Linux 无桌面环境会尝试 EGL。
+打开 `work/demo/output/local_clean.mp4`。示例画面由程序绘制，默认带配乐、无字幕。要预览排字，加上 `--font "你的字体文件.otf"`。需要本机 OpenGL 3.3 才能使用全部动效，缺少可用设备时会提示并退回 CPU 轻推镜。Linux 无桌面环境会尝试 EGL。
 
 ## 制作自己的短片
 
@@ -35,7 +35,7 @@ python -m arcfilm render work/demo --mode local
 python -m arcfilm init work/my-city
 ```
 
-编辑生成的 `work/my-city/storyboard.json`。可以直接使用茂名模板，也能修改城市、镜头数量和总时长。它提供生成图片的文字提示，原片、字体和音乐需自行准备。下例是单个镜头。
+编辑生成的 `work/my-city/storyboard.json`。可以直接使用茂名模板，也能修改城市、镜头数量和总时长。模板提供生成图片的文字提示，原片和字体需自行准备。下例是单个镜头。
 
 ```json
 {
@@ -54,10 +54,19 @@ python -m arcfilm init work/my-city
 ### 2. 制作本地动效版
 
 ```bash
-python -m arcfilm render work/my-city --mode local --font "NotoSerifSC-Bold.otf" --audio "music.wav"
+python -m arcfilm render work/my-city --mode local --font "NotoSerifSC-Bold.otf"
 ```
 
-`--audio` 接受音乐或带音轨的视频，过长裁短，过短补静音。不传则无声。字体请使用有相应语种字形的本地文件。去掉 `--font` 或改用 `--clean` 可制作无字版。
+两种制作模式都默认使用[青岛篇配乐](assets/default.m4a)，无需联网。20 秒成片直接复制 AAC 音轨，短片从头截取并在片尾淡出，长片按 20 秒循环。音乐来源见[第三方说明](THIRD_PARTY_NOTICES)，项目的 MIT 代码许可不包含音乐授权。发布或商用前请核实授权，或换用自己的配乐。
+
+| 想要的效果 | 渲染时的参数 |
+| --- | --- |
+| 使用内置配乐 | 无需添加音频参数 |
+| 换音乐或取用视频的音轨 | `--audio "music.wav"` 或 `--audio "reference.mp4"`，过长裁短，过短补静音 |
+| 静音 | `--mute` |
+| 保留音乐，去掉字幕 | `--clean`，省略 `--font` |
+
+字体请使用有相应语种字形的本地文件。
 
 ### 3. 制作视频版
 
@@ -82,7 +91,7 @@ python -m arcfilm h3 work/my-city --submit --budget LIMIT
 检查原片中的实际切点。多镜任务的 ranges 按原片秒数填写每段的起止，如 `[[0,1.4],[1.5,2.7],[2.8,4]]`，可跳过叠影，省略时均分。片段按分镜帧数重新采样。最后执行合成。
 
 ```bash
-python -m arcfilm render work/my-city --mode video --font "NotoSerifSC-Bold.otf" --audio "music.wav"
+python -m arcfilm render work/my-city --mode video --font "NotoSerifSC-Bold.otf"
 ```
 
 镜头优先级依次是手工导入的片段、已下载的生成视频、本地动效。输出位于工作区的 output 子目录，含 MP4 与分镜预览 JPG。再次制作相同模式和字幕版本会更新同名输出。

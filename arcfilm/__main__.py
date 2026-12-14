@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import sys
 
-from .film import load_board, render
+from .film import DEFAULT_BGM, load_board, render
 from .h3 import run_jobs
 
 
@@ -27,7 +27,9 @@ def main():
     init.add_argument("--demo", action="store_true", help="生成自带底图的离线样例")
     film = commands.add_parser("render", help="选择制作模式并合成成片，不提交付费请求")
     film.add_argument("--mode", choices=["local", "video"])
-    film.add_argument("--audio", type=Path, help="音乐或带音轨的视频")
+    music = film.add_mutually_exclusive_group()
+    music.add_argument("--audio", type=Path, default=DEFAULT_BGM, help="用音乐或视频音轨替换内置配乐")
+    music.add_argument("--mute", dest="audio", action="store_const", const=None, help="导出静音视频")
     titles = film.add_mutually_exclusive_group()
     titles.add_argument("--font", type=Path, help="传入字体文件，开启弧形字幕")
     titles.add_argument("--clean", action="store_true", help="导出无字版（默认）")

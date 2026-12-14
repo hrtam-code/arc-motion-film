@@ -1,4 +1,11 @@
-Third-party notices for adapted code
+Third-party notices
+
+Bundled soundtrack (assets/default.m4a)
+Source: City Arc Film, EP01 Qingdao, docs/videos/ep01_qingdao_1080p.mp4
+https://github.com/morningwishing/city-arc-film-skills/blob/5ab8ddf5803fb0f91d177e3c974c1b3325471433/docs/videos/ep01_qingdao_1080p.mp4
+The AAC stream was copied without re-encoding. The code licenses below do
+not grant rights to this recording. No separate music license was identified.
+Check permission for your intended use or supply your own audio with --audio.
 
 Arc alignment and match-cut workflow
 https://github.com/Cooper-X-Oak/arc-match-cut-skill/tree/6cdaca1de43f83d79529fdbaa50bce359a04ea2f

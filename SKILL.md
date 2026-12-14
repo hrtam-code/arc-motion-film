@@ -29,4 +29,4 @@ description: 制作城市、文旅、品牌或产品的弧线匹配剪辑短片�
 
 使用 H3 会上传对应图文到秘塔。得到用户对本次提交和总积分上限的明确许可后，才运行 `python -m arcfilm h3 WORK --submit --budget LIMIT`。保留 jobs 中的任务状态，超时后先核对再恢复。观看每段原片，按实际硬切点修正 ranges，剪除叠影。
 
-调用 `python -m arcfilm render WORK --mode local --font FONT --audio AUDIO`，视频路线将 local 换成 video。没有音乐可省略 --audio。无字版用 --clean 替换 --font FONT。按用户选择交付。检查 output 的分镜图、字幕避让、时间轴、片尾渐隐和配乐。明确区分直接生成的视频与本机动画，如有回退应说明。
+调用 `python -m arcfilm render WORK --mode local --font FONT`，视频路线将 local 换成 video。默认使用随包的 `assets/default.m4a`，无需用户提供音乐。用户指定音乐或参考视频时加 `--audio AUDIO`，要求静音时加 `--mute`。无字版用 `--clean` 替换 `--font FONT`，保留配乐。按用户选择交付。检查 output 的分镜图、字幕避让、时间轴、片尾渐隐和配乐。明确区分直接生成的视频与本机动画，如有回退应说明。

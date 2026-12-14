@@ -12,6 +12,7 @@ from .captions import caption
 from .h3 import _check
 
 SIZE = (motion.W, motion.H)
+DEFAULT_BGM = Path(__file__).resolve().parents[1] / "assets" / "default.m4a"
 
 
 def load_board(work):
@@ -124,6 +125,8 @@ def clip_frames(path, span, part, parts, count):
 def audio_args(path, duration):
     if not path:
         return ["-an"]
+    if path == DEFAULT_BGM and not path.is_file():
+        raise FileNotFoundError("缺少 assets/default.m4a，请重新解压完整安装包，或使用 --audio / --mute")
     info = sp.check_output(["ffprobe", "-v", "error", "-select_streams", "a:0", "-of", "json",
                             "-show_entries", "stream=codec_name,duration", str(path)])
     streams = json.loads(info)["streams"]
@@ -133,10 +136,16 @@ def audio_args(path, duration):
     args = ["-i", str(path), "-map", "0:v:0", "-map", "1:a:0"]
     if track["codec_name"] == "aac" and abs(float(track.get("duration", 0))-duration) < .02:
         return args + ["-c:a", "copy"]
-    return args + ["-af", f"apad,atrim=duration={duration}", "-c:a", "aac", "-b:a", "192k"]
+    filters = f"apad,atrim=duration={duration}"
+    if path == DEFAULT_BGM:
+        # Loop on the exact 20-second edit grid, excluding any AAC padding.
+        fade = min(.3, duration / 3)
+        filters = (f"aloop=loop=-1:size=960000,atrim=duration={duration},"
+                   f"afade=t=out:st={duration-fade:.6f}:d={fade:.6f}")
+    return args + ["-af", filters, "-c:a", "aac", "-b:a", "192k"]
 
 
-def render(work: Path, mode, font=None, audio=None):
+def render(work: Path, mode, font=None, audio=DEFAULT_BGM):
     fps, shots, jobs = load_board(work)
     videos = sources(work, mode, shots, jobs)
     print(f"视频镜头 {sorted(videos)}，本地动效 {len(shots)-len(videos)} 镜", flush=True)

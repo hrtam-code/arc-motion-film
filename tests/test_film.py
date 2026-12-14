@@ -7,8 +7,8 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 
-from arcfilm.__main__ import choose_mode
-from arcfilm.film import load_board, sources, plate
+from arcfilm.__main__ import choose_mode, main
+from arcfilm.film import DEFAULT_BGM, audio_args, load_board, sources, plate
 
 
 class FilmTests(unittest.TestCase):
@@ -38,6 +38,31 @@ class FilmTests(unittest.TestCase):
         self.board["shots"][1]["start"] = .625
         with self.assertRaises(ValueError):
             self.save()
+
+    @patch("arcfilm.__main__.shutil.which", return_value="installed")
+    @patch("arcfilm.__main__.render")
+    def test_audio_options(self, render, _which):
+        self.assertTrue(DEFAULT_BGM.is_file())
+        custom = self.work / "custom.wav"
+        for mode in ("local", "video"):
+            for options, expected in [([], DEFAULT_BGM), (["--mute"], None),
+                                      (["--audio", str(custom)], custom)]:
+                with patch("sys.argv", ["arcfilm", "render", str(self.work),
+                                        "--mode", mode, "--clean", *options]):
+                    main()
+                render.assert_called_with(self.work, mode, None, expected)
+
+    def test_audio_timing(self):
+        self.assertEqual(audio_args(None, 20), ["-an"])
+        info = b'{"streams":[{"codec_name":"aac","duration":"20.010"}]}'
+        with patch("arcfilm.film.sp.check_output", return_value=info):
+            self.assertEqual(audio_args(DEFAULT_BGM, 20)[-2:], ["-c:a", "copy"])
+            for seconds in (6, 24):
+                args = audio_args(DEFAULT_BGM, seconds)
+                filters = args[args.index("-af")+1]
+                self.assertIn(f"atrim=duration={seconds}", filters)
+                self.assertIn("afade=t=out", filters)
+            self.assertIn("apad,atrim=duration=24", audio_args(self.work / "clip.mp4", 24))
 
     def test_modes_and_priority(self):
         self.board["jobs"] = [dict(name="start", shots=[1], seconds=4, prompt="Rain")]
