@@ -1,0 +1,4 @@
+interface:
+  display_name: "弧线电影 · Arc Motion Film"
+  short_description: "用本地动效或视频片段制作弧线匹配短片，自动排中英字幕与卡点"
+  default_prompt: "请用 $arc-motion-film 帮我制作一部城市弧线短片，先选制作方式，再看分镜。"
